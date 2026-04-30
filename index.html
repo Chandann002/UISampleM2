@@ -1,0 +1,1325 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-green: #00F5A0;
+    --brand-teal: #00C2A0;
+    --brand-blue: #0066FF;
+    --brand-dark-blue: #0033CC;
+    --grad-primary: linear-gradient(135deg, #00F5A0 0%, #00C2A0 40%, #0066FF 100%);
+    --grad-soft: linear-gradient(135deg, #b8fce8 0%, #a8d8ff 100%);
+    --grad-sidebar: linear-gradient(180deg, #001a0f 0%, #000d33 100%);
+    --bg: #f4f7fc;
+    --surface: #ffffff;
+    --surface2: #f8faff;
+    --border: #e3e9f4;
+    --text-primary: #0a1628;
+    --text-secondary: #5a6a85;
+    --text-muted: #8fa0b8;
+    --boost-color: #00C2A0;
+    --boost-light: #e6fdf8;
+    --suppress-color: #0066FF;
+    --suppress-light: #e8f0ff;
+    --positive: #10b981;
+    --negative: #ef4444;
+    --warning: #f59e0b;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --sidebar-width: 230px;
+    --header-h: 64px;
+    font-family: 'Sora', sans-serif;
+  }
+
+  body { background: var(--bg); color: var(--text-primary); min-height: 100vh; }
+
+  .app-shell { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-width);
+    background: var(--grad-sidebar);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    z-index: 100;
+    padding: 0;
+    overflow: hidden;
+  }
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(0,245,160,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .sidebar-logo {
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--grad-primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #001a0f;
+  }
+  .logo-text { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; background: var(--grad-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .sidebar-section { padding: 20px 12px 8px; }
+  .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: rgba(255,255,255,0.3); text-transform: uppercase; padding: 0 10px 8px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: rgba(255,255,255,0.5);
+    font-size: 13.5px; font-weight: 500;
+    position: relative;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(0,245,160,0.12); color: #00F5A0; }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 3px; border-radius: 2px;
+    background: var(--brand-green);
+  }
+  .nav-icon { width: 18px; text-align: center; font-size: 15px; }
+  .nav-badge {
+    margin-left: auto; background: rgba(0,245,160,0.2); color: var(--brand-green);
+    font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px;
+  }
+  .nav-badge.blue { background: rgba(0,102,255,0.2); color: #60a5fa; }
+
+  .sidebar-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 12px 12px; }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--grad-primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #001a0f; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+
+  /* MAIN */
+  .main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  .header {
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .header-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .header-breadcrumb { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .header-breadcrumb span { color: var(--brand-teal); cursor: pointer; font-weight: 500; }
+  .header-spacer { flex: 1; }
+  .header-search {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 14px; width: 220px;
+  }
+  .header-search input { border: none; background: none; outline: none; font-size: 13px; color: var(--text-primary); width: 100%; font-family: 'Sora',sans-serif; }
+  .header-search input::placeholder { color: var(--text-muted); }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px; color: var(--text-secondary);
+    transition: all 0.15s; position: relative;
+  }
+  .icon-btn:hover { background: var(--bg); border-color: #c5d0e0; }
+  .notif-dot {
+    position: absolute; top: 7px; right: 7px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--brand-green); border: 1.5px solid var(--surface);
+  }
+
+  /* PAGE */
+  .page { padding: 28px; display: none; flex-direction: column; gap: 24px; animation: fadeIn 0.3s ease; }
+  .page.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+  .section-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .section-actions { display: flex; gap: 8px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all 0.2s; font-family: 'Sora',sans-serif;
+  }
+  .btn-primary {
+    background: var(--grad-primary); color: #001a0f;
+    box-shadow: 0 4px 15px rgba(0,245,160,0.25);
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,245,160,0.35); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+  .btn-ghost:hover { background: var(--bg); border-color: #c5d0e0; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-boost { background: var(--boost-light); color: var(--boost-color); border: 1px solid rgba(0,194,160,0.2); }
+  .btn-boost:hover { background: rgba(0,194,160,0.15); }
+  .btn-suppress { background: var(--suppress-light); color: var(--suppress-color); border: 1px solid rgba(0,102,255,0.2); }
+  .btn-suppress:hover { background: rgba(0,102,255,0.15); }
+
+  /* METRIC CARDS ROW */
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .metric-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+  .metric-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .metric-card.green::after { background: linear-gradient(90deg, var(--brand-green), var(--brand-teal)); }
+  .metric-card.blue::after { background: linear-gradient(90deg, var(--brand-teal), var(--brand-blue)); }
+  .metric-card.purple::after { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+  .metric-card.amber::after { background: linear-gradient(90deg, #f59e0b, #f97316); }
+  .metric-label { font-size: 11.5px; font-weight: 600; letter-spacing: 0.5px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px; }
+  .metric-value { font-size: 28px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+  .metric-change {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 8px; font-size: 12px; font-weight: 600;
+    padding: 3px 8px; border-radius: 20px;
+  }
+  .metric-change.up { background: #e6fdf8; color: #059669; }
+  .metric-change.down { background: #fef2f2; color: #dc2626; }
+  .metric-icon {
+    position: absolute; right: 18px; top: 18px;
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .metric-icon.green { background: var(--boost-light); }
+  .metric-icon.blue { background: var(--suppress-light); }
+  .metric-icon.purple { background: #f3f0ff; }
+  .metric-icon.amber { background: #fffbeb; }
+
+  /* CHART AREA */
+  .chart-row { display: grid; grid-template-columns: 1fr 380px; gap: 16px; }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+  .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .chart-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .chart-legend { display: flex; gap: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .chart-tabs { display: flex; gap: 2px; background: var(--bg); border-radius: 8px; padding: 3px; }
+  .chart-tab {
+    padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+  }
+  .chart-tab.active { background: var(--surface); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  /* SVG Chart */
+  .chart-svg { width: 100%; overflow: visible; }
+
+  /* ACTIVITY FEED */
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 5px; flex-shrink: 0;
+  }
+  .activity-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; flex: 1; }
+  .activity-text strong { color: var(--text-primary); font-weight: 600; }
+  .activity-time { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+  /* TABLE */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .table-toolbar {
+    padding: 16px 22px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; flex: 1; max-width: 280px;
+  }
+  .search-box input { border: none; background: none; outline: none; font-size: 13px; width: 100%; font-family: 'Sora',sans-serif; color: var(--text-primary); }
+  .filter-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 13px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
+  }
+  .filter-chip:hover { border-color: var(--brand-teal); color: var(--brand-teal); }
+  .filter-chip.active-boost { background: var(--boost-light); color: var(--boost-color); border-color: rgba(0,194,160,0.3); }
+  .filter-chip.active-suppress { background: var(--suppress-light); color: var(--suppress-color); border-color: rgba(0,102,255,0.3); }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 11px 22px; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--text-muted);
+    background: var(--surface2); border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 13px 22px; font-size: 13.5px;
+    border-bottom: 1px solid var(--border); color: var(--text-primary);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafbff; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
+  }
+  .badge-boost { background: var(--boost-light); color: var(--boost-color); }
+  .badge-suppress { background: var(--suppress-light); color: var(--suppress-color); }
+  .badge-applied { background: #ecfdf5; color: #059669; }
+  .badge-pending { background: #fffbeb; color: #d97706; }
+  .badge-review { background: #f5f3ff; color: #7c3aed; }
+
+  /* STATUS DOT */
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .status-dot.green { background: #10b981; }
+  .status-dot.amber { background: #f59e0b; }
+  .status-dot.purple { background: #7c3aed; }
+
+  /* IMPACT BAR */
+  .impact-bar { display: flex; align-items: center; gap: 8px; }
+  .impact-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .impact-fill { height: 100%; border-radius: 3px; }
+  .impact-positive { background: linear-gradient(90deg, var(--brand-green), var(--brand-teal)); }
+  .impact-negative { background: linear-gradient(90deg, #f97316, var(--brand-blue)); }
+  .impact-label { font-size: 12px; font-weight: 600; min-width: 40px; text-align: right; }
+  .impact-positive-text { color: var(--boost-color); }
+  .impact-negative-text { color: var(--suppress-color); }
+
+  /* WORKBENCH SPECIFICS */
+  .workbench-split { display: grid; grid-template-columns: 1fr 360px; gap: 16px; align-items: start; }
+  .compare-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .compare-header {
+    padding: 14px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .compare-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+  .compare-badge {
+    font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+  }
+  .compare-before { background: #fff3cd; color: #856404; }
+  .compare-after { background: var(--boost-light); color: var(--boost-color); }
+  .compare-body { padding: 18px 20px; }
+  .compare-field { margin-bottom: 14px; }
+  .compare-field-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .compare-value-row { display: flex; align-items: center; gap: 8px; }
+  .compare-old { font-size: 13px; color: var(--text-muted); text-decoration: line-through; }
+  .compare-arrow { color: var(--brand-teal); font-size: 13px; }
+  .compare-new { font-size: 13px; font-weight: 600; color: var(--boost-color); }
+  .compare-new.suppress { color: var(--suppress-color); }
+
+  /* COLLECTION PAGE */
+  .collection-hero {
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .collection-hero.boost { background: linear-gradient(135deg, #001a0f 0%, #003322 100%); }
+  .collection-hero.suppress { background: linear-gradient(135deg, #000d33 0%, #001a66 100%); }
+  .collection-hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+  .collection-hero.boost::before { background: radial-gradient(circle, var(--brand-green), transparent); }
+  .collection-hero.suppress::before { background: radial-gradient(circle, var(--brand-blue), transparent); }
+  .collection-hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .collection-hero.boost .collection-hero-badge { background: rgba(0,245,160,0.15); color: var(--brand-green); border: 1px solid rgba(0,245,160,0.2); }
+  .collection-hero.suppress .collection-hero-badge { background: rgba(0,102,255,0.15); color: #60a5fa; border: 1px solid rgba(0,102,255,0.2); }
+  .collection-hero-title { font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+  .collection-hero-sub { font-size: 13.5px; color: rgba(255,255,255,0.5); max-width: 520px; line-height: 1.6; }
+  .collection-hero-stats { display: flex; gap: 32px; margin-top: 22px; }
+  .collection-hero-stat-val { font-size: 22px; font-weight: 700; color: #ffffff; }
+  .collection-hero-stat-label { font-size: 11.5px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+  .collection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .collection-item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .collection-item-card:hover { border-color: var(--brand-teal); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.07); }
+  .collection-item-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .collection-item-name { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px; }
+  .collection-item-id { font-size: 11px; color: var(--text-muted); font-family: 'DM Sans', sans-serif; }
+  .collection-item-body { display: flex; flex-direction: column; gap: 10px; }
+  .collection-item-row { display: flex; justify-content: space-between; align-items: center; }
+  .collection-item-row-label { font-size: 12px; color: var(--text-muted); }
+  .collection-item-row-val { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .expected-impact {
+    margin-top: 14px; padding: 10px 12px;
+    border-radius: 8px; display: flex; align-items: center; gap: 10px;
+  }
+  .expected-impact.boost { background: var(--boost-light); }
+  .expected-impact.suppress { background: var(--suppress-light); }
+  .expected-impact-label { font-size: 11px; color: var(--text-muted); }
+  .expected-impact-val { font-size: 14px; font-weight: 700; }
+  .expected-impact.boost .expected-impact-val { color: var(--boost-color); }
+  .expected-impact.suppress .expected-impact-val { color: var(--suppress-color); }
+  .collection-item-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  /* INSIGHTS BAR */
+  .insight-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px; border-radius: 20px;
+    font-size: 12.5px; font-weight: 500;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+  }
+  .insight-pill:hover { border-color: var(--brand-teal); color: var(--brand-teal); }
+  .insight-pills-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* PROGRESS RING */
+  .ring-wrap { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-val { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+  .ring-lbl { font-size: 9px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* DONUT CHART */
+  .donut-wrap { position: relative; width: 130px; height: 130px; flex-shrink: 0; }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .donut-val { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+  .donut-lbl { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+  .sidebar-content { overflow-y: auto; flex: 1; }
+  .sidebar-content::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">★</div>
+      <span class="logo-text">MERCA</span>
+    </div>
+
+    <div class="sidebar-content">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Overview</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <span class="nav-icon">⊞</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('workbench')">
+          <span class="nav-icon">⚙</span> Workbench
+          <span class="nav-badge">12</span>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Collections</div>
+        <div class="nav-item" onclick="showPage('boost')">
+          <span class="nav-icon">↑</span> Boost
+          <span class="nav-badge">38</span>
+        </div>
+        <div class="nav-item" onclick="showPage('suppress')">
+          <span class="nav-icon">↓</span> Suppress
+          <span class="nav-badge blue">24</span>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Manage</div>
+        <div class="nav-item">
+          <span class="nav-icon">◈</span> Analytics
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">≡</span> Reports
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">◎</span> Settings
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="user-avatar">AK</div>
+        <div>
+          <div class="user-name">Arjun Kumar</div>
+          <div class="user-role">Admin</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <div class="header-title" id="page-title">Dashboard</div>
+        <div class="header-breadcrumb" id="page-breadcrumb">Home / <span>Overview</span></div>
+      </div>
+      <div class="header-spacer"></div>
+      <div class="header-search">
+        <span style="color: var(--text-muted); font-size: 14px;">⌕</span>
+        <input placeholder="Search products, SKUs…">
+      </div>
+      <div class="icon-btn">
+        🔔
+        <div class="notif-dot"></div>
+      </div>
+      <div class="icon-btn">⊞</div>
+    </div>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- METRICS -->
+      <div>
+        <div class="section-header" style="margin-bottom: 16px;">
+          <div>
+            <div class="section-title">Performance Overview</div>
+            <div class="section-sub">Last 30 days · Updated 5 minutes ago</div>
+          </div>
+          <div class="section-actions">
+            <div class="chart-tabs">
+              <div class="chart-tab active">30D</div>
+              <div class="chart-tab">7D</div>
+              <div class="chart-tab">90D</div>
+            </div>
+            <button class="btn btn-primary btn-sm">↓ Export</button>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card green">
+            <div class="metric-icon green">↑</div>
+            <div class="metric-label">Total Boost</div>
+            <div class="metric-value">38</div>
+            <div class="metric-change up">▲ +12% vs last month</div>
+          </div>
+          <div class="metric-card blue">
+            <div class="metric-icon blue">↓</div>
+            <div class="metric-label">Total Suppress</div>
+            <div class="metric-value">24</div>
+            <div class="metric-change down">▼ −4% vs last month</div>
+          </div>
+          <div class="metric-card purple">
+            <div class="metric-icon purple">⟳</div>
+            <div class="metric-label">Net Changes</div>
+            <div class="metric-value">+14</div>
+            <div class="metric-change up">▲ Net positive</div>
+          </div>
+          <div class="metric-card amber">
+            <div class="metric-icon amber">⬡</div>
+            <div class="metric-label">Pending Review</div>
+            <div class="metric-value">12</div>
+            <div class="metric-change up" style="background:#fffbeb;color:#d97706;">⚑ Action needed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART ROW -->
+      <div class="chart-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Boost vs Suppress Trend</div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background: var(--brand-green)"></div> Boost</div>
+              <div class="legend-item"><div class="legend-dot" style="background: var(--brand-blue)"></div> Suppress</div>
+            </div>
+          </div>
+          <!-- SVG Line Chart -->
+          <svg class="chart-svg" viewBox="0 0 560 180" height="180">
+            <defs>
+              <linearGradient id="g-boost" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00F5A0" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#00F5A0" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="g-suppress" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0066FF" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#0066FF" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="0" y1="36" x2="560" y2="36" stroke="#e3e9f4" stroke-width="1"/>
+            <line x1="0" y1="72" x2="560" y2="72" stroke="#e3e9f4" stroke-width="1"/>
+            <line x1="0" y1="108" x2="560" y2="108" stroke="#e3e9f4" stroke-width="1"/>
+            <line x1="0" y1="144" x2="560" y2="144" stroke="#e3e9f4" stroke-width="1"/>
+            <!-- Y-axis labels -->
+            <text x="0" y="34" font-size="10" fill="#8fa0b8" font-family="Sora">50</text>
+            <text x="0" y="70" font-size="10" fill="#8fa0b8" font-family="Sora">40</text>
+            <text x="0" y="106" font-size="10" fill="#8fa0b8" font-family="Sora">30</text>
+            <text x="0" y="142" font-size="10" fill="#8fa0b8" font-family="Sora">20</text>
+            <!-- Boost area -->
+            <path d="M 30 120 L 110 100 L 190 80 L 270 60 L 350 50 L 430 45 L 510 40 L 510 180 L 30 180 Z" fill="url(#g-boost)"/>
+            <!-- Suppress area -->
+            <path d="M 30 140 L 110 130 L 190 120 L 270 115 L 350 108 L 430 105 L 510 100 L 510 180 L 30 180 Z" fill="url(#g-suppress)"/>
+            <!-- Boost line -->
+            <polyline points="30,120 110,100 190,80 270,60 350,50 430,45 510,40" fill="none" stroke="#00C2A0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <!-- Suppress line -->
+            <polyline points="30,140 110,130 190,120 270,115 350,108 430,105 510,100" fill="none" stroke="#0066FF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <!-- Boost dots -->
+            <circle cx="510" cy="40" r="4" fill="#00C2A0"/>
+            <circle cx="270" cy="60" r="3" fill="#00C2A0" opacity="0.6"/>
+            <!-- Suppress dots -->
+            <circle cx="510" cy="100" r="4" fill="#0066FF"/>
+            <!-- X-axis labels -->
+            <text x="30" y="175" font-size="10" fill="#8fa0b8" font-family="Sora" text-anchor="middle">Apr 1</text>
+            <text x="110" y="175" font-size="10" fill="#8fa0b8" font-family="Sora" text-anchor="middle">Apr 6</text>
+            <text x="190" y="175" font-size="10" fill="#8fa0b8" font-family="Sora" text-anchor="middle">Apr 12</text>
+            <text x="270" y="175" font-size="10" fill="#8fa0b8" font-family="Sora" text-anchor="middle">Apr 18</text>
+            <text x="350" y="175" font-size="10" fill="#8fa0b8" font-family="Sora" text-anchor="middle">Apr 22</text>
+            <text x="430" y="175" font-size="10" fill="#8fa0b8" font-family="Sora" text-anchor="middle">Apr 26</text>
+            <text x="510" y="175" font-size="10" fill="#8fa0b8" font-family="Sora" text-anchor="middle">Apr 30</text>
+          </svg>
+        </div>
+
+        <!-- DONUT + ACTIVITY -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="chart-card" style="padding: 20px;">
+            <div class="chart-title" style="margin-bottom:16px; font-size:14px; font-weight:600;">Split Distribution</div>
+            <div style="display:flex; align-items:center; gap: 20px;">
+              <div class="donut-wrap">
+                <svg viewBox="0 0 130 130" width="130" height="130">
+                  <circle cx="65" cy="65" r="50" fill="none" stroke="#e3e9f4" stroke-width="16"/>
+                  <circle cx="65" cy="65" r="50" fill="none" stroke="#00C2A0" stroke-width="16"
+                    stroke-dasharray="196.5 314.16" stroke-linecap="round" transform="rotate(-90 65 65)"/>
+                  <circle cx="65" cy="65" r="50" fill="none" stroke="#0066FF" stroke-width="16"
+                    stroke-dasharray="120 314.16" stroke-dashoffset="-196.5" stroke-linecap="round" transform="rotate(-90 65 65)"/>
+                </svg>
+                <div class="donut-center">
+                  <div class="donut-val">62</div>
+                  <div class="donut-lbl">Total</div>
+                </div>
+              </div>
+              <div style="flex:1;">
+                <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:10px;">
+                  <div style="display:flex; align-items:center; gap:7px;">
+                    <div style="width:10px; height:10px; border-radius:3px; background: var(--brand-teal);"></div>
+                    <span style="font-size:13px; color: var(--text-secondary);">Boost</span>
+                  </div>
+                  <div style="font-size:14px; font-weight:700; color: var(--text-primary);">38 <span style="font-size:11px; color: var(--boost-color); font-weight:600;">61%</span></div>
+                </div>
+                <div style="display:flex; justify-content: space-between; align-items:center;">
+                  <div style="display:flex; align-items:center; gap:7px;">
+                    <div style="width:10px; height:10px; border-radius:3px; background: var(--brand-blue);"></div>
+                    <span style="font-size:13px; color: var(--text-secondary);">Suppress</span>
+                  </div>
+                  <div style="font-size:14px; font-weight:700; color: var(--text-primary);">24 <span style="font-size:11px; color: var(--suppress-color); font-weight:600;">39%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card" style="padding: 18px 20px; flex:1;">
+            <div class="chart-title" style="margin-bottom: 12px; font-size:14px; font-weight:600;">Recent Activity</div>
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-dot" style="background: var(--brand-green);"></div>
+                <div class="activity-text"><strong>Nike Air Max 270</strong> boosted to rank #2</div>
+                <div class="activity-time">2m ago</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background: var(--brand-blue);"></div>
+                <div class="activity-text"><strong>Adidas Foam Rnnr</strong> suppressed from search</div>
+                <div class="activity-time">18m ago</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background: #7c3aed;"></div>
+                <div class="activity-text"><strong>Puma Velocity Nitro</strong> pending review</div>
+                <div class="activity-time">1h ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK INSIGHTS -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Quick Insights</div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('workbench')">Go to Workbench →</button>
+        </div>
+        <div class="insight-pills-row">
+          <div class="insight-pill">🟢 12 products ready to boost</div>
+          <div class="insight-pill">🔵 5 items need suppression review</div>
+          <div class="insight-pill">⚡ Top category: Footwear (+22%)</div>
+          <div class="insight-pill">📈 Net impact up +14 this month</div>
+          <div class="insight-pill">⚑ 3 items flagged for conflict</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== WORKBENCH PAGE ===== -->
+    <div class="page" id="page-workbench">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Workbench</div>
+          <div class="section-sub">Review, edit, and apply Boost / Suppress actions</div>
+        </div>
+        <div class="section-actions">
+          <button class="btn btn-ghost btn-sm" onclick="showPage('dashboard')">← Dashboard</button>
+          <button class="btn btn-primary btn-sm">+ Add Rule</button>
+        </div>
+      </div>
+
+      <div class="workbench-split">
+        <!-- TABLE -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <span style="color: var(--text-muted); font-size:14px;">⌕</span>
+              <input placeholder="Search products…">
+            </div>
+            <div class="filter-chip active-boost" onclick="showPage('boost')">↑ Boost (38)</div>
+            <div class="filter-chip active-suppress" onclick="showPage('suppress')">↓ Suppress (24)</div>
+            <div class="filter-chip">⚑ Pending (12)</div>
+            <div style="margin-left:auto;">
+              <button class="btn btn-ghost btn-sm">⊞ Sort</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px;"><input type="checkbox" style="accent-color: var(--brand-teal);"></th>
+                <th>Product</th>
+                <th>Type</th>
+                <th>Current Rank</th>
+                <th>Impact</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="selectRow(this)" style="cursor:pointer;">
+                <td><input type="checkbox" style="accent-color: var(--brand-teal);"></td>
+                <td>
+                  <div style="font-weight:600; font-size:13.5px;">Nike Air Max 270</div>
+                  <div style="font-size:11px; color: var(--text-muted);">SKU-00841</div>
+                </td>
+                <td><span class="badge badge-boost">↑ Boost</span></td>
+                <td style="font-weight:600;">#2</td>
+                <td>
+                  <div class="impact-bar">
+                    <div class="impact-track"><div class="impact-fill impact-positive" style="width:85%"></div></div>
+                    <span class="impact-label impact-positive-text">+28%</span>
+                  </div>
+                </td>
+                <td><span class="badge badge-applied"><span class="status-dot green"></span> Applied</span></td>
+                <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+              </tr>
+              <tr onclick="selectRow(this)" style="cursor:pointer;">
+                <td><input type="checkbox" style="accent-color: var(--brand-teal);"></td>
+                <td>
+                  <div style="font-weight:600; font-size:13.5px;">Adidas Foam Rnnr</div>
+                  <div style="font-size:11px; color: var(--text-muted);">SKU-00392</div>
+                </td>
+                <td><span class="badge badge-suppress">↓ Suppress</span></td>
+                <td style="font-weight:600;">#48</td>
+                <td>
+                  <div class="impact-bar">
+                    <div class="impact-track"><div class="impact-fill impact-negative" style="width:60%"></div></div>
+                    <span class="impact-label impact-negative-text">−18%</span>
+                  </div>
+                </td>
+                <td><span class="badge badge-applied"><span class="status-dot green"></span> Applied</span></td>
+                <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+              </tr>
+              <tr onclick="selectRow(this)" style="cursor:pointer; background: #fafbff;">
+                <td><input type="checkbox" style="accent-color: var(--brand-teal);"></td>
+                <td>
+                  <div style="font-weight:600; font-size:13.5px;">Puma Velocity Nitro</div>
+                  <div style="font-size:11px; color: var(--text-muted);">SKU-00571</div>
+                </td>
+                <td><span class="badge badge-boost">↑ Boost</span></td>
+                <td style="font-weight:600;">#7</td>
+                <td>
+                  <div class="impact-bar">
+                    <div class="impact-track"><div class="impact-fill impact-positive" style="width:55%"></div></div>
+                    <span class="impact-label impact-positive-text">+15%</span>
+                  </div>
+                </td>
+                <td><span class="badge badge-pending"><span class="status-dot amber"></span> Pending</span></td>
+                <td>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn btn-boost btn-sm">Apply</button>
+                    <button class="btn btn-ghost btn-sm">Edit</button>
+                  </div>
+                </td>
+              </tr>
+              <tr onclick="selectRow(this)" style="cursor:pointer;">
+                <td><input type="checkbox" style="accent-color: var(--brand-teal);"></td>
+                <td>
+                  <div style="font-weight:600; font-size:13.5px;">New Balance 990v5</div>
+                  <div style="font-size:11px; color: var(--text-muted);">SKU-00188</div>
+                </td>
+                <td><span class="badge badge-suppress">↓ Suppress</span></td>
+                <td style="font-weight:600;">#21</td>
+                <td>
+                  <div class="impact-bar">
+                    <div class="impact-track"><div class="impact-fill impact-negative" style="width:40%"></div></div>
+                    <span class="impact-label impact-negative-text">−12%</span>
+                  </div>
+                </td>
+                <td><span class="badge badge-review"><span class="status-dot purple"></span> Review</span></td>
+                <td>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn btn-suppress btn-sm">Apply</button>
+                    <button class="btn btn-ghost btn-sm">Edit</button>
+                  </div>
+                </td>
+              </tr>
+              <tr onclick="selectRow(this)" style="cursor:pointer;">
+                <td><input type="checkbox" style="accent-color: var(--brand-teal);"></td>
+                <td>
+                  <div style="font-weight:600; font-size:13.5px;">Reebok Classic Leather</div>
+                  <div style="font-size:11px; color: var(--text-muted);">SKU-00330</div>
+                </td>
+                <td><span class="badge badge-boost">↑ Boost</span></td>
+                <td style="font-weight:600;">#5</td>
+                <td>
+                  <div class="impact-bar">
+                    <div class="impact-track"><div class="impact-fill impact-positive" style="width:72%"></div></div>
+                    <span class="impact-label impact-positive-text">+22%</span>
+                  </div>
+                </td>
+                <td><span class="badge badge-applied"><span class="status-dot green"></span> Applied</span></td>
+                <td><button class="btn btn-ghost btn-sm">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- DETAIL PANEL -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="compare-panel">
+            <div class="compare-header">
+              <span class="compare-title">Puma Velocity Nitro</span>
+              <span class="compare-badge compare-before">BEFORE</span>
+              <span style="font-size:14px; color: var(--text-muted);">→</span>
+              <span class="compare-badge compare-after">AFTER</span>
+            </div>
+            <div class="compare-body">
+              <div class="compare-field">
+                <div class="compare-field-label">Rank Position</div>
+                <div class="compare-value-row">
+                  <span class="compare-old">#18</span>
+                  <span class="compare-arrow">→</span>
+                  <span class="compare-new">#7</span>
+                </div>
+              </div>
+              <div class="compare-field">
+                <div class="compare-field-label">Search Visibility</div>
+                <div class="compare-value-row">
+                  <span class="compare-old">42%</span>
+                  <span class="compare-arrow">→</span>
+                  <span class="compare-new">71%</span>
+                </div>
+              </div>
+              <div class="compare-field">
+                <div class="compare-field-label">Category Score</div>
+                <div class="compare-value-row">
+                  <span class="compare-old">6.2</span>
+                  <span class="compare-arrow">→</span>
+                  <span class="compare-new">8.8</span>
+                </div>
+              </div>
+              <div class="compare-field">
+                <div class="compare-field-label">Est. Revenue Impact</div>
+                <div class="compare-value-row">
+                  <span class="compare-arrow" style="margin-right:0;"></span>
+                  <span class="compare-new">+$12,400/mo</span>
+                </div>
+              </div>
+              <div style="margin-top: 8px; padding: 10px 12px; background: var(--boost-light); border-radius: 8px;">
+                <div style="font-size:11px; color: var(--text-muted); margin-bottom:4px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Why Boost?</div>
+                <div style="font-size:12.5px; color: var(--text-secondary); line-height:1.5;">High demand in Q2, low competition in Running category. Margin is 42% above average.</div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:14px;">
+                <button class="btn btn-primary" style="flex:1; justify-content:center;">✓ Apply Boost</button>
+                <button class="btn btn-ghost">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MINI STATS -->
+          <div class="chart-card" style="padding: 18px 20px;">
+            <div class="chart-title" style="margin-bottom:14px; font-size:13px; font-weight:700;">Batch Actions</div>
+            <div style="font-size:12.5px; color: var(--text-muted); margin-bottom:12px;">3 items selected</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn btn-boost" style="justify-content:center;">↑ Boost All Selected</button>
+              <button class="btn btn-suppress" style="justify-content:center;">↓ Suppress All Selected</button>
+              <button class="btn btn-ghost" style="justify-content:center;">⊞ Bulk Edit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BOOST COLLECTION PAGE ===== -->
+    <div class="page" id="page-boost">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Boost Collection</div>
+          <div class="section-sub">38 products being actively boosted</div>
+        </div>
+        <div class="section-actions">
+          <button class="btn btn-ghost btn-sm" onclick="showPage('dashboard')">← Dashboard</button>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('workbench')">Workbench</button>
+          <button class="btn btn-primary btn-sm">+ Add Boost</button>
+        </div>
+      </div>
+
+      <!-- HERO -->
+      <div class="collection-hero boost">
+        <div class="collection-hero-badge">↑ BOOST COLLECTION</div>
+        <div class="collection-hero-title">Elevating 38 Products</div>
+        <div class="collection-hero-sub">Products in this collection are actively promoted in search results and category listings. Changes are reflected in real-time across all channels.</div>
+        <div class="collection-hero-stats">
+          <div>
+            <div class="collection-hero-stat-val">38</div>
+            <div class="collection-hero-stat-label">Products Boosted</div>
+          </div>
+          <div>
+            <div class="collection-hero-stat-val">+$84K</div>
+            <div class="collection-hero-stat-label">Est. Monthly Impact</div>
+          </div>
+          <div>
+            <div class="collection-hero-stat-val">26</div>
+            <div class="collection-hero-stat-label">Applied</div>
+          </div>
+          <div>
+            <div class="collection-hero-stat-val">12</div>
+            <div class="collection-hero-stat-label">Pending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTERS -->
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div class="filter-chip active-boost">All (38)</div>
+        <div class="filter-chip">Applied (26)</div>
+        <div class="filter-chip">Pending (12)</div>
+        <div class="filter-chip">Footwear</div>
+        <div class="filter-chip">Apparel</div>
+        <div style="margin-left:auto;">
+          <div class="search-box" style="width:200px;">
+            <span style="color: var(--text-muted); font-size:14px;">⌕</span>
+            <input placeholder="Search boosts…">
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID -->
+      <div class="collection-grid">
+        <div class="collection-item-card">
+          <div class="collection-item-header">
+            <div>
+              <div class="collection-item-name">Nike Air Max 270</div>
+              <div class="collection-item-id">SKU-00841 · Footwear</div>
+            </div>
+            <span class="badge badge-applied"><span class="status-dot green"></span> Applied</span>
+          </div>
+          <div class="collection-item-body">
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">What's changing</span>
+              <span class="collection-item-row-val">Rank #14 → #2</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Why boosted</span>
+              <span class="collection-item-row-val">High Q2 demand</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Visibility</span>
+              <span class="collection-item-row-val">+58% visibility</span>
+            </div>
+          </div>
+          <div class="expected-impact boost">
+            <div>
+              <div class="expected-impact-label">Expected Impact</div>
+              <div class="expected-impact-val">+$28,400/mo</div>
+            </div>
+            <div style="margin-left:auto;">
+              <div class="impact-track" style="width:80px;"><div class="impact-fill impact-positive" style="width:88%"></div></div>
+            </div>
+          </div>
+          <div class="collection-item-actions">
+            <button class="btn btn-ghost btn-sm" onclick="showPage('workbench')">Edit in Workbench</button>
+            <button class="btn btn-ghost btn-sm">⋯</button>
+          </div>
+        </div>
+
+        <div class="collection-item-card">
+          <div class="collection-item-header">
+            <div>
+              <div class="collection-item-name">Reebok Classic Leather</div>
+              <div class="collection-item-id">SKU-00330 · Footwear</div>
+            </div>
+            <span class="badge badge-applied"><span class="status-dot green"></span> Applied</span>
+          </div>
+          <div class="collection-item-body">
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">What's changing</span>
+              <span class="collection-item-row-val">Rank #22 → #5</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Why boosted</span>
+              <span class="collection-item-row-val">42% above avg margin</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Visibility</span>
+              <span class="collection-item-row-val">+44% visibility</span>
+            </div>
+          </div>
+          <div class="expected-impact boost">
+            <div>
+              <div class="expected-impact-label">Expected Impact</div>
+              <div class="expected-impact-val">+$18,900/mo</div>
+            </div>
+            <div style="margin-left:auto;">
+              <div class="impact-track" style="width:80px;"><div class="impact-fill impact-positive" style="width:70%"></div></div>
+            </div>
+          </div>
+          <div class="collection-item-actions">
+            <button class="btn btn-ghost btn-sm" onclick="showPage('workbench')">Edit in Workbench</button>
+            <button class="btn btn-ghost btn-sm">⋯</button>
+          </div>
+        </div>
+
+        <div class="collection-item-card">
+          <div class="collection-item-header">
+            <div>
+              <div class="collection-item-name">Puma Velocity Nitro</div>
+              <div class="collection-item-id">SKU-00571 · Running</div>
+            </div>
+            <span class="badge badge-pending"><span class="status-dot amber"></span> Pending</span>
+          </div>
+          <div class="collection-item-body">
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">What's changing</span>
+              <span class="collection-item-row-val">Rank #18 → #7</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Why boosted</span>
+              <span class="collection-item-row-val">Low competition niche</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Visibility</span>
+              <span class="collection-item-row-val">+29% visibility</span>
+            </div>
+          </div>
+          <div class="expected-impact boost">
+            <div>
+              <div class="expected-impact-label">Expected Impact</div>
+              <div class="expected-impact-val">+$12,400/mo</div>
+            </div>
+            <div style="margin-left:auto;">
+              <div class="impact-track" style="width:80px;"><div class="impact-fill impact-positive" style="width:55%"></div></div>
+            </div>
+          </div>
+          <div class="collection-item-actions">
+            <button class="btn btn-boost btn-sm">Apply Now</button>
+            <button class="btn btn-ghost btn-sm">Review</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== SUPPRESS COLLECTION PAGE ===== -->
+    <div class="page" id="page-suppress">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Suppress Collection</div>
+          <div class="section-sub">24 products with active suppression rules</div>
+        </div>
+        <div class="section-actions">
+          <button class="btn btn-ghost btn-sm" onclick="showPage('dashboard')">← Dashboard</button>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('workbench')">Workbench</button>
+          <button class="btn btn-primary btn-sm">+ Add Suppress</button>
+        </div>
+      </div>
+
+      <!-- HERO -->
+      <div class="collection-hero suppress">
+        <div class="collection-hero-badge">↓ SUPPRESS COLLECTION</div>
+        <div class="collection-hero-title">Suppressing 24 Products</div>
+        <div class="collection-hero-sub">Products here are strategically de-prioritized to improve catalog quality, reduce cannibalization, or manage inventory pressure across categories.</div>
+        <div class="collection-hero-stats">
+          <div>
+            <div class="collection-hero-stat-val">24</div>
+            <div class="collection-hero-stat-label">Products Suppressed</div>
+          </div>
+          <div>
+            <div class="collection-hero-stat-val">−$31K</div>
+            <div class="collection-hero-stat-label">Revenue Redirected</div>
+          </div>
+          <div>
+            <div class="collection-hero-stat-val">18</div>
+            <div class="collection-hero-stat-label">Applied</div>
+          </div>
+          <div>
+            <div class="collection-hero-stat-val">6</div>
+            <div class="collection-hero-stat-label">Under Review</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTERS -->
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div class="filter-chip active-suppress">All (24)</div>
+        <div class="filter-chip">Applied (18)</div>
+        <div class="filter-chip">Review (6)</div>
+        <div class="filter-chip">OOS Reason</div>
+        <div class="filter-chip">Low Margin</div>
+        <div style="margin-left:auto;">
+          <div class="search-box" style="width:200px;">
+            <span style="color: var(--text-muted); font-size:14px;">⌕</span>
+            <input placeholder="Search suppressions…">
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID -->
+      <div class="collection-grid">
+        <div class="collection-item-card">
+          <div class="collection-item-header">
+            <div>
+              <div class="collection-item-name">Adidas Foam Rnnr</div>
+              <div class="collection-item-id">SKU-00392 · Lifestyle</div>
+            </div>
+            <span class="badge badge-applied"><span class="status-dot green"></span> Applied</span>
+          </div>
+          <div class="collection-item-body">
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">What's changing</span>
+              <span class="collection-item-row-val">Rank #5 → #48</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Why suppressed</span>
+              <span class="collection-item-row-val">Out of stock soon</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Visibility</span>
+              <span class="collection-item-row-val">−62% visibility</span>
+            </div>
+          </div>
+          <div class="expected-impact suppress">
+            <div>
+              <div class="expected-impact-label">Redirected Revenue</div>
+              <div class="expected-impact-val">−$14,200/mo</div>
+            </div>
+            <div style="margin-left:auto;">
+              <div class="impact-track" style="width:80px;"><div class="impact-fill impact-negative" style="width:75%"></div></div>
+            </div>
+          </div>
+          <div class="collection-item-actions">
+            <button class="btn btn-ghost btn-sm" onclick="showPage('workbench')">Edit in Workbench</button>
+            <button class="btn btn-ghost btn-sm">Lift</button>
+          </div>
+        </div>
+
+        <div class="collection-item-card">
+          <div class="collection-item-header">
+            <div>
+              <div class="collection-item-name">New Balance 990v5</div>
+              <div class="collection-item-id">SKU-00188 · Running</div>
+            </div>
+            <span class="badge badge-review"><span class="status-dot purple"></span> Review</span>
+          </div>
+          <div class="collection-item-body">
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">What's changing</span>
+              <span class="collection-item-row-val">Rank #9 → #21</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Why suppressed</span>
+              <span class="collection-item-row-val">Low margin (8%)</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Visibility</span>
+              <span class="collection-item-row-val">−38% visibility</span>
+            </div>
+          </div>
+          <div class="expected-impact suppress">
+            <div>
+              <div class="expected-impact-label">Redirected Revenue</div>
+              <div class="expected-impact-val">−$9,800/mo</div>
+            </div>
+            <div style="margin-left:auto;">
+              <div class="impact-track" style="width:80px;"><div class="impact-fill impact-negative" style="width:50%"></div></div>
+            </div>
+          </div>
+          <div class="collection-item-actions">
+            <button class="btn btn-suppress btn-sm">Apply Suppress</button>
+            <button class="btn btn-ghost btn-sm">Dismiss</button>
+          </div>
+        </div>
+
+        <div class="collection-item-card">
+          <div class="collection-item-header">
+            <div>
+              <div class="collection-item-name">Fila Disruptor II</div>
+              <div class="collection-item-id">SKU-00229 · Lifestyle</div>
+            </div>
+            <span class="badge badge-applied"><span class="status-dot green"></span> Applied</span>
+          </div>
+          <div class="collection-item-body">
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">What's changing</span>
+              <span class="collection-item-row-val">Rank #3 → #31</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Why suppressed</span>
+              <span class="collection-item-row-val">Cannibalizes Nike line</span>
+            </div>
+            <div class="collection-item-row">
+              <span class="collection-item-row-label">Visibility</span>
+              <span class="collection-item-row-val">−54% visibility</span>
+            </div>
+          </div>
+          <div class="expected-impact suppress">
+            <div>
+              <div class="expected-impact-label">Redirected Revenue</div>
+              <div class="expected-impact-val">−$7,100/mo</div>
+            </div>
+            <div style="margin-left:auto;">
+              <div class="impact-track" style="width:80px;"><div class="impact-fill impact-negative" style="width:40%"></div></div>
+            </div>
+          </div>
+          <div class="collection-item-actions">
+            <button class="btn btn-ghost btn-sm" onclick="showPage('workbench')">Edit in Workbench</button>
+            <button class="btn btn-ghost btn-sm">Lift</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+const pages = {
+  dashboard: { title: 'Dashboard', breadcrumb: 'Home / <span>Overview</span>' },
+  workbench: { title: 'Workbench', breadcrumb: '<span onclick="showPage(\'dashboard\')" style="cursor:pointer">Dashboard</span> / <span>Workbench</span>' },
+  boost: { title: 'Boost Collection', breadcrumb: '<span onclick="showPage(\'dashboard\')" style="cursor:pointer">Dashboard</span> / Collections / <span>Boost</span>' },
+  suppress: { title: 'Suppress Collection', breadcrumb: '<span onclick="showPage(\'dashboard\')" style="cursor:pointer">Dashboard</span> / Collections / <span>Suppress</span>' }
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const info = pages[id];
+  document.getElementById('page-title').textContent = info.title;
+  document.getElementById('page-breadcrumb').innerHTML = info.breadcrumb;
+  const navMap = { dashboard: 0, workbench: 1, boost: 3, suppress: 4 };
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navMap[id] !== undefined) navItems[navMap[id]].classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function selectRow(row) {
+  document.querySelectorAll('tbody tr').forEach(r => r.style.background = '');
+  row.style.background = '#f0f9ff';
+}
+
+document.querySelectorAll('.chart-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    tab.closest('.chart-tabs').querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
